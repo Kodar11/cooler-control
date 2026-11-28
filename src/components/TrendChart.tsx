@@ -17,8 +17,10 @@ interface TrendChartProps {
 }
 
 /** A single-series area line for recent readings. Purely visual; pair it with numeric values. */
-export function TrendChart({ values, id, height = 84, minSpan = 1 }: TrendChartProps) {
+export function TrendChart({ values: readings, id, height = 84, minSpan = 1 }: TrendChartProps) {
   const [width, setWidth] = useState(0);
+  // A gap in the data must never reach the path maths as NaN.
+  const values = readings.filter(Number.isFinite);
 
   let line = '';
   let area = '';

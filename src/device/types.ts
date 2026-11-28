@@ -9,12 +9,17 @@ export type ConnectionState = 'disconnected' | 'connecting' | 'connected' | 'err
 
 /** A full snapshot of the cooler, as the device reports it. */
 export interface DeviceStatus {
-  /** °C, from the DHT22. */
-  temperature: number;
-  /** % relative humidity, from the DHT22. */
-  humidity: number;
-  /** % of tank capacity. */
-  waterLevel: number;
+  /** °C from the device's sensor, or `null` when it has no valid reading. */
+  temperature: number | null;
+  /** % relative humidity from the device's sensor, or `null` when it has no valid reading. */
+  humidity: number | null;
+  /** `true` only when both sensor readings above are usable. Says nothing about the connection. */
+  sensorOk: boolean;
+  /**
+   * Uncalibrated tank-sensor reading, or `null` when the device has no level sensor.
+   * This is not a percentage; the tank level shown in the app comes from `waterLevel.ts`.
+   */
+  waterLevelRaw: number | null;
   /** 0–100 %. */
   fanSpeed: number;
   pumpEnabled: boolean;
@@ -22,26 +27,37 @@ export interface DeviceStatus {
 }
 
 export interface DeviceInfo {
-  /** Network name of the unit, e.g. "Cooler-AB12". */
+  /** Name the unit reports for itself, e.g. "ESP32-Mini-Cooler". */
   name: string;
   address: string;
   firmware: string | null;
 }
 
 export type DeviceErrorCode =
+  /** The device did not answer in time. */
   | 'TIMEOUT'
+  /** The request never reached a device, e.g. the phone is on another network. */
   | 'UNREACHABLE'
+  /** A request was made without a live connection. */
   | 'NOT_CONNECTED'
+  /** The device answered with a non-success HTTP status. */
+  | 'HTTP_ERROR'
+  /** The device answered and refused, or reported that it is not ready. */
   | 'REJECTED'
+  /** The device answered with something that is not the documented response. */
   | 'MALFORMED_RESPONSE';
 
 export class DeviceError extends Error {
   readonly code: DeviceErrorCode;
+  /** Technical context for the developer logs. Never shown to the user. */
+  readonly detail: string | undefined;
 
-  constructor(code: DeviceErrorCode, message: string) {
+  /** `message` is short and safe to show on screen. */
+  constructor(code: DeviceErrorCode, message: string, detail?: string) {
     super(message);
     this.name = 'DeviceError';
     this.code = code;
+    this.detail = detail;
   }
 }
 

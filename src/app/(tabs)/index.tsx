@@ -11,7 +11,7 @@ import { TemperatureGauge } from '@/components/device/TemperatureGauge';
 import { WaterLevelTile } from '@/components/device/WaterLevelTile';
 import { Screen } from '@/components/ui/Screen';
 import { Txt } from '@/components/ui/Txt';
-import type { ConnectionState } from '@/device';
+import { waterLevelSource, type ConnectionState } from '@/device';
 import { clamp } from '@/lib/format';
 import { useDeviceStore } from '@/store/deviceStore';
 import { spacing } from '@/theme';
@@ -32,6 +32,7 @@ export default function ControlScreen() {
   const connection = useDeviceStore((state) => state.connection);
   const temperature = useDeviceStore((state) => state.temperature);
   const humidity = useDeviceStore((state) => state.humidity);
+  const sensorOk = useDeviceStore((state) => state.sensorOk);
   const waterLevel = useDeviceStore((state) => state.waterLevel);
   const fanSpeed = useDeviceStore((state) => state.fanSpeed);
   const pumpEnabled = useDeviceStore((state) => state.pumpEnabled);
@@ -43,6 +44,8 @@ export default function ControlScreen() {
 
   const connected = connection === 'connected';
   const running = connected && coolerEnabled;
+  // Connected with no reading means the cooler's own sensor failed — not that the link did.
+  const sensorFault = connected && sensorOk === false ? 'Sensor unavailable' : undefined;
   const lockedReason = !connected ? 'Unavailable while offline' : !coolerEnabled ? 'Turn the cooler on to adjust' : undefined;
 
   // The dial scales with the phone, but never crowds out the controls on short screens.
@@ -61,6 +64,7 @@ export default function ControlScreen() {
         <View className="items-center pb-1 pt-2">
           <TemperatureGauge
             temperature={temperature}
+            emptyLabel={sensorFault}
             active={running}
             status={describeSystem(connection, coolerEnabled, fanSpeed)}
             size={gaugeSize}
@@ -78,8 +82,8 @@ export default function ControlScreen() {
 
       <Animated.View entering={enter(3)}>
         <View className="flex-row gap-gap">
-          <HumidityTile humidity={humidity} />
-          <WaterLevelTile level={waterLevel} />
+          <HumidityTile humidity={humidity} emptyLabel={sensorFault} />
+          <WaterLevelTile level={waterLevel} estimated={!waterLevelSource.measured} />
         </View>
       </Animated.View>
 

@@ -35,6 +35,12 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
+      ],
+      [
+        "./plugins/withLocalCleartextHttp",
+        {
+          "hosts": ["192.168.4.1"]
+        }
       ]
     ],
     "experiments": {

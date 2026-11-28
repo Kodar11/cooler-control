@@ -20,8 +20,10 @@ const KNOB_RADIUS = 7;
 const KNOB_HALO = 14;
 
 interface TemperatureGaugeProps {
-  /** °C, or `null` when there is no live reading. */
+  /** °C, or `null` when there is no valid live reading. */
   temperature: number | null;
+  /** Shown in place of "Cabin" when the dial is empty for a reason worth naming. */
+  emptyLabel?: string;
   /** Whether the cooler is running; drives the dial's colour and glow. */
   active: boolean;
   /** One line under the reading, e.g. "Cooling · Fan 65%". */
@@ -29,7 +31,13 @@ interface TemperatureGaugeProps {
   size: number;
 }
 
-export function TemperatureGauge({ temperature, active, status, size }: TemperatureGaugeProps) {
+export function TemperatureGauge({
+  temperature,
+  emptyLabel,
+  active,
+  status,
+  size,
+}: TemperatureGaugeProps) {
   const shown = useSmoothedNumber(temperature);
 
   const glow = useSharedValue(active ? 1 : 0);
@@ -54,7 +62,7 @@ export function TemperatureGauge({ temperature, active, status, size }: Temperat
   const height = endY + 34;
 
   const [whole, fraction] = shown === null ? ['––', ''] : shown.toFixed(1).split('.');
-  const spoken = temperature === null ? 'No reading' : `${temperature.toFixed(1)} degrees Celsius`;
+  const spoken = temperature === null ? (emptyLabel ?? 'No reading') : `${temperature.toFixed(1)} degrees Celsius`;
 
   return (
     <View
@@ -118,7 +126,7 @@ export function TemperatureGauge({ temperature, active, status, size }: Temperat
       </Svg>
 
       <View style={[styles.readout, { height: size }]} pointerEvents="none">
-        <Txt variant="label">Cabin</Txt>
+        <Txt variant="label">{temperature === null && emptyLabel ? emptyLabel : 'Cabin'}</Txt>
         <View className="flex-row items-start">
           <Text style={[styles.whole, shown === null && styles.empty]} maxFontSizeMultiplier={1.1}>
             {whole}

@@ -12,10 +12,13 @@ export interface ConnectionCopy {
   color: ColorToken;
 }
 
-export function describeConnection(state: ConnectionState, info: DeviceInfo | null): ConnectionCopy {
+/** `stale`: connected, but the cooler has stopped answering for the moment. */
+export function describeConnection(state: ConnectionState, info: DeviceInfo | null, stale = false): ConnectionCopy {
   switch (state) {
     case 'connected':
-      return { label: 'Connected', detail: info?.name ?? 'Cooler', color: 'good' };
+      return stale
+        ? { label: 'Not responding', detail: 'Showing last known values', color: 'warn' }
+        : { label: 'Connected', detail: info?.name ?? 'Cooler', color: 'good' };
     case 'connecting':
       return { label: 'Connecting', detail: 'Looking for your cooler', color: 'warn' };
     case 'error':

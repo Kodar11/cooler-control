@@ -8,7 +8,7 @@ import { SettingsRow, SettingsSection } from '@/components/SettingsList';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Txt } from '@/components/ui/Txt';
-import { deviceSimulation } from '@/device';
+import { deviceNetworkName, deviceSimulation } from '@/device';
 import { formatClock } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { logger, useLogStore } from '@/logging/logger';
@@ -81,11 +81,15 @@ export default function SettingsScreen() {
               onPress={() => void connect()}
             />
           )}
+          <Txt variant="caption">
+            Your phone must stay on the “{deviceNetworkName}” Wi-Fi network while you use the cooler. It may warn
+            that the network has no internet — that is expected.
+          </Txt>
         </View>
         <SettingsRow label="Name" value={connected ? (deviceInfo?.name ?? '––') : '––'} />
         <SettingsRow label="Address" value={connected ? (deviceInfo?.address ?? '––') : '––'} />
         <SettingsRow label="Firmware" value={connected ? (deviceInfo?.firmware ?? 'Unknown') : '––'} />
-        <SettingsRow label="Last update" value={connected && lastUpdated ? formatClock(lastUpdated) : '––'} />
+        <SettingsRow label="Last update" value={connected && lastUpdated !== null ? formatClock(lastUpdated) : '––'} />
       </SettingsSection>
 
       <SettingsSection title="App">

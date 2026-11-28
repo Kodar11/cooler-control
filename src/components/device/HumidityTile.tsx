@@ -10,7 +10,14 @@ import { colors } from '@/theme';
 const SEGMENTS = 10;
 
 /** Relative humidity: the number, a word for how it feels, and a ten-step bar. */
-export function HumidityTile({ humidity }: { humidity: number | null }) {
+interface HumidityTileProps {
+  /** % relative humidity, or `null` when there is no valid reading. */
+  humidity: number | null;
+  /** Why there is no reading, when the tile is empty. */
+  emptyLabel?: string;
+}
+
+export function HumidityTile({ humidity, emptyLabel = 'No reading' }: HumidityTileProps) {
   const shown = useSmoothedNumber(humidity);
   const rounded = shown === null ? null : Math.round(shown);
   const filled = rounded === null ? 0 : Math.round((rounded / 100) * SEGMENTS);
@@ -21,7 +28,7 @@ export function HumidityTile({ humidity }: { humidity: number | null }) {
       accessible
       accessibilityRole="text"
       accessibilityLabel={
-        rounded === null ? 'Humidity: no reading' : `Humidity: ${rounded} percent, ${describeHumidity(rounded)}`
+        rounded === null ? `Humidity: ${emptyLabel}` : `Humidity: ${rounded} percent, ${describeHumidity(rounded)}`
       }>
       <View className="flex-row items-center justify-between">
         <Txt variant="label">Humidity</Txt>
@@ -35,7 +42,7 @@ export function HumidityTile({ humidity }: { humidity: number | null }) {
           </Txt>
           {rounded !== null && <Txt variant="unit">%</Txt>}
         </View>
-        <Txt variant="caption">{rounded === null ? 'No reading' : describeHumidity(rounded)}</Txt>
+        <Txt variant="caption">{rounded === null ? emptyLabel : describeHumidity(rounded)}</Txt>
       </View>
 
       <View className="flex-row gap-1">

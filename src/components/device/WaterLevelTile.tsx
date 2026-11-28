@@ -31,15 +31,18 @@ const WAVE_PATH = (() => {
 interface WaterLevelTileProps {
   /** % of tank capacity, or `null` when there is no reading. */
   level: number | null;
+  /** The level is modelled by the app rather than measured by the cooler; say so on the tile. */
+  estimated?: boolean;
 }
 
 /**
  * Tank level. This component only renders the number it is given — it neither knows nor
  * cares whether that number is modelled or measured.
  */
-export function WaterLevelTile({ level }: WaterLevelTileProps) {
+export function WaterLevelTile({ level, estimated = false }: WaterLevelTileProps) {
   const rounded = level === null ? null : Math.round(level);
   const copy = rounded === null ? null : describeWaterLevel(rounded);
+  const title = estimated ? 'Estimated water level' : 'Water level';
   const fillColor = copy?.low ? colors.warn : colors.accentDeep;
 
   const fill = useSharedValue((level ?? 0) / 100);
@@ -68,7 +71,7 @@ export function WaterLevelTile({ level }: WaterLevelTileProps) {
       accessible
       accessibilityRole="text"
       accessibilityLabel={
-        rounded === null || !copy ? 'Water level: no reading' : `Water level: ${rounded} percent, ${copy.label}`
+        rounded === null || !copy ? `${title}: no reading` : `${title}: ${rounded} percent, ${copy.label}`
       }>
       <Txt variant="label">Water level</Txt>
 
@@ -83,6 +86,11 @@ export function WaterLevelTile({ level }: WaterLevelTileProps) {
           <Txt variant="caption" tone={copy?.low ? 'warn' : 'muted'}>
             {copy?.label ?? 'No reading'}
           </Txt>
+          {estimated && copy && (
+            <Txt variant="caption" tone="faint" className="text-[11px]">
+              Estimated
+            </Txt>
+          )}
         </View>
 
         <View style={styles.tank}>

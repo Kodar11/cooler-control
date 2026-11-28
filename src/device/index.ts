@@ -1,23 +1,24 @@
-import { MockDeviceService } from './MockDeviceService';
+import { ESP32_CONFIG } from './config';
+import { Esp32DeviceService } from './Esp32DeviceService';
 import type { DeviceService, DeviceSimulation } from './types';
 
 /**
- * ── The ESP32 integration point ─────────────────────────────────────────────
+ * ── The device integration point ────────────────────────────────────────────
  *
- * This is the only place the app decides which device implementation it talks to.
- * To go live, write a class that implements `DeviceService` over the ESP32's local
- * HTTP/WebSocket API and construct it here instead:
+ * This is the only place the app decides which device implementation it talks to, and the
+ * only place one is constructed. The app talks to the real cooler over its local HTTP API;
+ * the address and timings come from `config.ts`.
  *
- *   export const deviceService: DeviceService = new Esp32DeviceService({ host: '192.168.4.1' });
- *   export const deviceSimulation: DeviceSimulation | null = null;
- *
- * The store, screens and components need no changes.
+ * `MockDeviceService` is kept in the repository for isolated UI work but is not imported
+ * here, so it can never supply state, readings or command responses at runtime.
  */
-const mock = new MockDeviceService();
-
-export const deviceService: DeviceService = mock;
+export const deviceService: DeviceService = new Esp32DeviceService();
 
 /** Fault injection for developer mode. `null` when talking to real hardware. */
-export const deviceSimulation: DeviceSimulation | null = mock;
+export const deviceSimulation: DeviceSimulation | null = null;
 
+/** The Wi-Fi network the phone has to be on, for on-screen guidance. */
+export const deviceNetworkName = ESP32_CONFIG.networkName;
+
+export { waterLevelSource } from './waterLevel';
 export * from './types';

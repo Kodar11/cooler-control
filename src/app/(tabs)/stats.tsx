@@ -24,6 +24,8 @@ function summarize(values: number[]): Summary | null {
   return { low: Math.min(...values), high: Math.max(...values), average: total / values.length };
 }
 
+const isReading = (value: number | null): value is number => value !== null && Number.isFinite(value);
+
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <View className="flex-1 gap-1">
@@ -55,7 +57,15 @@ function TrendCard({ id, title, values, current, unit, digits, minSpan }: TrendC
           {current === null ? '––' : format(current)}
         </Txt>
       </View>
-      <TrendChart id={id} values={values} minSpan={minSpan} />
+      {values.length >= 2 ? (
+        <TrendChart id={id} values={values} minSpan={minSpan} />
+      ) : (
+        <View className="h-[84px] items-center justify-center">
+          <Txt variant="caption" tone="faint">
+            {current === null ? 'No valid sensor reading yet' : 'Collecting readings'}
+          </Txt>
+        </View>
+      )}
       {summary && (
         <View className="flex-row border-t border-line pt-4">
           <Figure label="Low" value={format(summary.low)} />
@@ -96,8 +106,9 @@ export default function SessionScreen() {
   const readingCount = useDeviceStore((state) => state.readingCount);
   const lastUpdated = useDeviceStore((state) => state.lastUpdated);
 
-  const temperatures = useMemo(() => history.map((sample) => sample.temperature), [history]);
-  const humidities = useMemo(() => history.map((sample) => sample.humidity), [history]);
+  // Snapshots taken while the sensor had no valid value are left out of the trends.
+  const temperatures = useMemo(() => history.map((sample) => sample.temperature).filter(isReading), [history]);
+  const humidities = useMemo(() => history.map((sample) => sample.humidity).filter(isReading), [history]);
 
   const connected = connection === 'connected';
   const hasTrend = connected && history.length >= 2;
@@ -146,7 +157,7 @@ export default function SessionScreen() {
                     : `Updated ${formatDuration(now - lastUpdated)} ago`
               }
             />
-            <Tile label="Readings" value={String(readingCount)} detail="Received this session" />
+            <Tile label="Readings" value={String(readingCount)} detail="Valid sensor readings" />
           </View>
           <View className="flex-row gap-gap">
             <Tile
@@ -162,7 +173,8 @@ export default function SessionScreen() {
           </View>
 
           <Txt variant="caption" tone="faint" className="px-1 pt-1">
-            Charts cover up to the last five minutes. Readings are kept only while the app is connected.
+            Charts cover up to the last five minutes and skip moments when the sensor had no valid reading. Readings
+            are kept only while the app is connected.
           </Txt>
         </>
       ) : (

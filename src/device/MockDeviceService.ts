@@ -28,7 +28,8 @@ const round1 = (value: number) => Math.round(value * 10) / 10;
  * A simulated cooler that behaves like the real unit is expected to: connecting takes a moment,
  * commands have latency, and the cabin slowly responds to the fan and pump.
  *
- * All simulation lives in this class. Swap it for a real implementation in `device/index.ts`.
+ * All simulation lives in this class. It is not part of the running app: `device/index.ts`
+ * constructs the real `Esp32DeviceService`. Construct this instead only for isolated UI work.
  */
 export class MockDeviceService implements DeviceService, DeviceSimulation {
   readonly label = 'Simulated device';
@@ -160,7 +161,8 @@ export class MockDeviceService implements DeviceService, DeviceSimulation {
     return {
       temperature: round1(this.temperature),
       humidity: round1(this.humidity),
-      waterLevel: this.tank.read(),
+      sensorOk: true,
+      waterLevelRaw: null,
       fanSpeed: this.fanSpeed,
       pumpEnabled: this.pumpEnabled,
       coolerEnabled: this.coolerEnabled,

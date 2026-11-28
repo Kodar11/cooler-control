@@ -4,10 +4,11 @@ import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Surface } from '@/components/ui/Surface';
 import { Txt } from '@/components/ui/Txt';
+import { deviceNetworkName } from '@/device';
 import { useDeviceStore } from '@/store/deviceStore';
 import { colors } from '@/theme';
 
-const DEFAULT_HELP = "Connect your phone to the cooler's Wi-Fi network to take control.";
+const DEFAULT_HELP = `Join the "${deviceNetworkName}" Wi-Fi network on your phone, then connect. Stay on it even if your phone warns it has no internet.`;
 
 /** Shown in place of the power control whenever there is no cooler to control yet. */
 export function OfflineNotice() {
@@ -19,7 +20,7 @@ export function OfflineNotice() {
   const connecting = connection === 'connecting';
 
   const title = connecting ? 'Connecting to cooler' : failed ? "Can't reach the cooler" : 'Cooler offline';
-  const body = connecting ? 'Looking for your cooler on Wi-Fi.' : (connectionError ?? DEFAULT_HELP);
+  const body = connecting ? `Looking for your cooler on the "${deviceNetworkName}" network.` : (connectionError ?? DEFAULT_HELP);
 
   return (
     <Surface className="gap-4">

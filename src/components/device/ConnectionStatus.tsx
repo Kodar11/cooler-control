@@ -10,18 +10,21 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Txt } from '@/components/ui/Txt';
+import { useNow } from '@/hooks/useNow';
 import { describeConnection } from '@/lib/describe';
-import { useDeviceStore } from '@/store/deviceStore';
+import { isStale, useDeviceStore } from '@/store/deviceStore';
 import { colors, radii } from '@/theme';
 
 const DOT = 8;
 const HALO = 20;
 
-/** "● Connected · Cooler-AB12" — the one-line answer to "is it talking to my cooler?". */
+/** "● Connected · ESP32-Mini-Cooler" — the one-line answer to "is it talking to my cooler?". */
 export function ConnectionStatus() {
   const connection = useDeviceStore((state) => state.connection);
   const deviceInfo = useDeviceStore((state) => state.deviceInfo);
-  const copy = describeConnection(connection, deviceInfo);
+  const lastUpdated = useDeviceStore((state) => state.lastUpdated);
+  const now = useNow();
+  const copy = describeConnection(connection, deviceInfo, isStale(connection, lastUpdated, now));
   const color = colors[copy.color];
 
   const pulse = useSharedValue(0);
